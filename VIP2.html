@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدمات صفاء الأسدي | VIP ROYAL</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dplayer@1.26.0/dist/DPlayer.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --royal-blue: #020817;
+            --gold: #d4af37;
+            --gold-gradient: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fcf6ba);
+            --ad-bg: #03102c;
+            --live-green: #00ff00; /* لون الوميض الأخضر */
+        }
+
+        body {
+            background: var(--royal-blue);
+            background-image: radial-gradient(circle at center, #0a1d4a 0%, #020817 100%);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .main-view {
+            flex: 1; padding: 15px; display: flex;
+            flex-direction: column; gap: 12px; align-items: center; overflow-y: auto;
+        }
+
+        .header-isolated {
+            padding: 8px 30px; background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--gold); border-radius: 12px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); text-align: center;
+        }
+
+        .header-isolated h1 {
+            margin: 0; font-size: 18px; font-weight: 900;
+            background: var(--gold-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .player-frame {
+            width: 100%; max-width: 880px; aspect-ratio: 16 / 9;
+            border: 2px solid var(--gold); border-radius: 8px; overflow: hidden;
+            background: #000; box-shadow: 0 0 30px rgba(0,0,0,1);
+        }
+        #dplayer { width: 100%; height: 100%; }
+
+        .channels-container {
+            width: 100%; max-width: 880px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+
+        .cat-box { display: flex; flex-direction: column; gap: 6px; }
+
+        .cat-label {
+            font-size: 12px; color: var(--gold); font-weight: bold;
+            padding: 5px; background: rgba(212, 175, 55, 0.1);
+            border-right: 3px solid var(--gold); text-align: right;
+        }
+
+        .ch-item {
+            padding: 10px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.1); border-radius: 6px;
+            cursor: pointer; font-size: 12px; color: #ccc; transition: 0.3s;
+            text-align: center; font-weight: bold;
+        }
+
+        .ch-item:hover { background: rgba(212, 175, 55, 0.1); }
+
+        /* تأثير الوميض الأخضر للقناة النشطة */
+        .ch-item.active {
+            background: var(--gold-gradient);
+            color: #000;
+            border-color: #fff;
+            animation: green-blink 1.2s ease-in-out infinite;
+        }
+
+        @keyframes green-blink {
+            0% { box-shadow: 0 0 5px var(--live-green); color: #000; }
+            50% { box-shadow: 0 0 15px var(--live-green); color: #006400; }
+            100% { box-shadow: 0 0 5px var(--live-green); color: #000; }
+        }
+
+        .access-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; max-width: 880px; }
+        .info-pill {
+            background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold);
+            padding: 4px 10px; border-radius: 6px; font-size: 10px; color: #fcf6ba;
+        }
+
+        .internet-label {
+            width: 100%; max-width: 880px; text-align: center;
+            background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold);
+            padding: 5px 0; border-radius: 8px; font-weight: bold; color: var(--gold); font-size: 13px;
+        }
+
+        .plans-grid { display: flex; gap: 8px; width: 100%; max-width: 880px; }
+        .plan-card {
+            flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 6px; text-align: center; border-radius: 8px; font-size: 11px;
+        }
+        .plan-card b { font-size: 14px; color: var(--gold); display: block; }
+
+        .ad-container {
+            width: 100%; max-width: 880px; background: var(--ad-bg);
+            border: 1px solid var(--gold); padding: 8px 0;
+            overflow: hidden; white-space: nowrap; border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .ad-scroll {
+            display: inline-block; animation: slide-ltr 25s linear infinite;
+            color: #fff; font-weight: bold; font-size: 13px;
+        }
+        .ad-scroll span { color: var(--gold); margin: 0 15px; }
+
+        @keyframes slide-ltr {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        @media (max-width: 600px) {
+            .channels-container { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-view">
+        <div class="header-isolated">
+            <h1>VIP ROYAL - صفاء الأسدي</h1>
+        </div>
+
+        <div class="player-frame">
+            <div id="dplayer"></div>
+        </div>
+
+        <div class="access-row">
+            <div class="info-pill">Host: <b>http://nor.tv.com</b></div>
+            <div class="info-pill">User: <b>1</b></div>
+            <div class="info-pill">Pass: <b>1</b></div>
+        </div>
+
+        <div class="channels-container">
+            <div class="cat-box">
+                <div class="cat-label">ALWAN SPORT</div>
+                <div class="ch-item active" onclick="play('http://nor.tv.com/play/mkimVQXBx6GZ-AF2epqmaw/m3u8', this)">Alwan Sport 1</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/m38NKOjoh_s9zFpXF2o9Ow/m3u8', this)">Alwan Sport 2</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/MV9OJwQuY5qgq5rEzZKsNA/m3u8', this)">Alwan Sport 3</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/rdwELstev_raiKwZkkSd_Q/m3u8', this)">Alwan Sport 4</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/G5UZackBU0mQE_Ab5k7gsw/m3u8', this)">Alwan Sport 5</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/BKbEsW72OB-wXrVt0s43PQ/m3u8', this)">Alwan Sport 6</div>
+            </div>
+
+            <div class="cat-box">
+                <div class="cat-label">beIN SPORT</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/DBVAlzbOolO4cGctvtY5mw/m3u8', this)">beIN Sport 1</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/nYkbektqOFI4bhpEE-3G-w/m3u8', this)">beIN Sport 2</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/U2GJ4-K2o9CyvU4fqKf2Jg/m3u8', this)">beIN Sport 3</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/qwm87pmoYSOnMgw_pxolzw/m3u8', this)">beIN Sport 4</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/8M_0WgFBjC7sPR1Yoq2SYQ/m3u8', this)">beIN Sport 5</div>
+                <div class="ch-item" onclick="play('http://nor.tv.com/play/CIQG37A0ThddOlddDrLAzA/m3u8', this)">beIN Sport 6</div>
+            </div>
+        </div>
+
+        <div class="internet-label">اشتراكات الإنترنت</div>
+        <div class="plans-grid">
+            <div class="plan-card"><span>ايكو</span><b>25,000</b></div>
+            <div class="plan-card" style="border-color: var(--gold);"><span>بلاص</span><b>30,000</b></div>
+            <div class="plan-card"><span>ستاندر</span><b>35,000</b></div>
+        </div>
+
+        <div class="ad-container">
+            <div class="ad-scroll">
+                <span>👑</span> خدمات صفاء الأسدي: استقرار تام بجودة ملكية 4K <span>★</span> للاشتراك: 07732071390 <span>👑</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dp = new DPlayer({
+            container: document.getElementById('dplayer'),
+            live: true, theme: '#d4af37',
+            video: {
+                url: 'http://nor.tv.com/play/mkimVQXBx6GZ-AF2epqmaw/m3u8',
+                type: 'customHls',
+                customType: {
+                    customHls: (v) => {
+                        const hls = new Hls({ xhrSetup: (xhr) => { xhr.withCredentials = false; } });
+                        hls.loadSource(v.src); hls.attachMedia(v);
+                    }
+                }
+            }
+        });
+
+        function play(url, el) {
+            document.querySelectorAll('.ch-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            dp.switchVideo({ url: url });
+            dp.play();
+            if(window.innerWidth < 768) { window.scrollTo({top: 0, behavior: 'smooth'}); }
+        }
+    </script>
+</body>
+</html>
