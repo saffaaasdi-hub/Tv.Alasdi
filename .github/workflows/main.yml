@@ -1,0 +1,42 @@
+let hlsInstance = null;
+
+const dp = new DPlayer({
+    container: document.getElementById('dplayer'),
+    live: true,
+    autoplay: false,
+    theme: '#ffcc00',
+    video: {
+        url: '',
+        type: 'customHls',
+        customType: {
+            customHls: function (video) {
+                if (!video.src) return;
+                if (hlsInstance) {
+                    hlsInstance.destroy();
+                    hlsInstance = null;
+                }
+                if (Hls.isSupported()) {
+                    hlsInstance = new Hls({ enableWorker: true });
+                    hlsInstance.loadSource(video.src);
+                    hlsInstance.attachMedia(video);
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = video.src;
+                }
+            }
+        }
+    }
+});
+
+function play(url, name) {
+    document.getElementById('p-title').innerText = "يتم الآن عرض: " + name;
+    dp.switchVideo({
+        url: url,
+        type: 'customHls',
+        customType: dp.options.video.customType
+    });
+    dp.play();
+
+    if (window.innerWidth <= 768) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
